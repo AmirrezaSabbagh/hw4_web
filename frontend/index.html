@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP Monitor | داشبورد پایش</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">⌁</span><div><strong>پایش HTTP</strong><small>HTTP Monitor</small></div></div>
+    <div class="header-actions">
+      <span id="account" hidden></span>
+      <button id="settings-toggle" class="secondary" type="button">تنظیمات سرور</button>
+      <button id="logout" class="secondary" type="button" hidden>خروج</button>
+    </div>
+  </header>
+  <main>
+    <section id="settings" class="panel settings" hidden>
+      <form id="settings-form">
+        <label for="server">آدرس پایه API</label>
+        <div class="inline"><input id="server" type="url" required dir="ltr" spellcheck="false"><button>ذخیره</button></div>
+        <p class="hint">تغییر سرور باعث خروج از حساب فعلی می‌شود.</p>
+        <p id="settings-message" class="message" role="status"></p>
+      </form>
+    </section>
+    <p id="global-message" class="message global" role="status" hidden></p>
+    <section id="auth" class="auth-layout">
+      <div class="intro">
+        <span class="eyebrow">پایش سرویس‌های وب</span>
+        <h1>وضعیت سرویس‌ها،<br>در یک نگاه.</h1>
+        <p>آدرس‌های اینترنتی خود را مدیریت کنید، آمار روزانه را ببینید و هشدارهای قطعی را دنبال کنید.</p>
+        <div class="status-preview"><span class="pill up">در دسترس</span><span class="pill down">خارج از دسترس</span><span class="pill pending">در انتظار بررسی</span></div>
+      </div>
+      <div class="panel auth-panel">
+        <nav class="tabs" aria-label="حساب کاربری">
+          <button type="button" id="login-tab" class="active" aria-pressed="true">ورود</button>
+          <button type="button" id="register-tab" aria-pressed="false">ثبت‌نام</button>
+        </nav>
+        <form id="auth-form">
+          <h2 id="auth-title">ورود به حساب</h2>
+          <label for="username">نام کاربری</label>
+          <input id="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]+" autocomplete="username" dir="ltr" placeholder="demo_user">
+          <p class="hint">۳ تا ۳۲ حرف انگلیسی، عدد یا زیرخط</p>
+          <label for="password">گذرواژه</label>
+          <input id="password" type="password" required minlength="8" maxlength="64" autocomplete="current-password" dir="ltr">
+          <p class="hint">۸ تا ۶۴ کاراکتر</p>
+          <button id="auth-submit" class="wide">ورود</button>
+          <p id="auth-message" class="message" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="page-head"><div><p class="eyebrow">داشبورد</p><h1>پایش آدرس‌ها</h1></div><div class="inline"><button id="refresh" class="secondary">↻ دریافت مجدد</button><button id="add-toggle">+ ثبت آدرس جدید</button></div></div>
+      <div class="metrics">
+        <div class="panel metric"><span>کل آدرس‌ها</span><strong id="total-urls">—</strong><small>سقف ثبت: ۲۰ آدرس</small></div>
+        <div class="panel metric"><span><i class="dot up"></i>در دسترس</span><strong id="up-count">—</strong><small>Up</small></div>
+        <div class="panel metric"><span><i class="dot down"></i>خارج از دسترس</span><strong id="down-count">—</strong><small>Down</small></div>
+        <div class="panel metric"><span><i class="dot pending"></i>در انتظار بررسی</span><strong id="pending-count">—</strong><small>Pending</small></div>
+      </div>
+      <section id="url-editor" class="panel" hidden>
+        <div class="section-head"><h2 id="editor-title">ثبت آدرس جدید</h2><button id="cancel-edit" class="secondary" type="button">انصراف</button></div>
+        <form id="url-form">
+          <label for="url-input">آدرس اینترنتی</label>
+          <input id="url-input" type="url" required maxlength="2048" placeholder="https://example.com" dir="ltr">
+          <div class="form-grid">
+            <div><label for="interval">بازه پایش (ثانیه)</label><input id="interval" type="number" min="30" max="300" step="1" required value="30"><p class="hint">۳۰ تا ۳۰۰ ثانیه</p></div>
+            <div><label for="threshold">آستانه خطا</label><input id="threshold" type="number" min="0" max="100" step="1" required value="3"><p class="hint">۰ تا ۱۰۰ خطا</p></div>
+          </div>
+          <button id="save-url">ذخیره آدرس</button>
+          <p id="editor-message" class="message" role="status"></p>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-head"><h2>آدرس‌های ثبت‌شده</h2><span id="quota" class="hint"></span></div>
+        <p id="list-message" class="message" role="status"></p>
+        <p id="mutation-message" class="message" role="status"></p>
+        <div class="table-wrap">
+          <table><thead><tr><th>آدرس</th><th>وضعیت</th><th>بازه پایش</th><th>آستانه</th><th>آخرین بررسی (UTC)</th><th>کد HTTP</th><th>خطای متوالی</th><th>عملیات</th></tr></thead><tbody id="url-rows"></tbody></table>
+        </div>
+      </section>
+      <section class="panel detail-panel">
+        <div class="section-head"><h2>جزئیات پایش</h2></div>
+        <form id="detail-form" class="detail-controls">
+          <div><label for="selected-url">انتخاب آدرس</label><select id="selected-url" required dir="ltr"><option value="">آدرسی انتخاب نشده</option></select></div>
+          <div><label for="date">تاریخ (UTC)</label><input id="date" type="date" required dir="ltr"></div>
+          <button id="load-detail">دریافت آمار و هشدارها</button>
+        </form>
+        <div class="detail-grid">
+          <section class="subpanel"><h3>آمار روزانه</h3><p id="stats-message" class="message" role="status">آدرس و تاریخ را انتخاب کنید.</p>
+            <div id="statistics" hidden>
+              <p id="stats-date" class="hint"></p>
+              <div class="stats-numbers"><div><small>کل بررسی‌ها</small><strong id="checks-total"></strong></div><div><small>موفق</small><strong class="good" id="checks-ok"></strong></div><div><small>ناموفق</small><strong class="bad" id="checks-bad"></strong></div></div>
+              <div id="chart" class="chart" role="img"><div id="success-bar"></div><div id="failure-bar"></div></div>
+              <p id="chart-label" class="hint"></p>
+            </div>
+          </section>
+          <section class="subpanel"><h3>هشدارها</h3><p id="alerts-message" class="message" role="status">آدرس را انتخاب کنید.</p><div id="alerts"></div></section>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer>مهندسی اینترنت · پاییز ۱۴۰۵ <span>امیررضا صباغ · 40231063</span></footer>
+</body>
+</html>
